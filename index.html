@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>♛ BetKing — Live Multiplayer</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+<!-- ══ AUTH ══════════════════════════════════════════════════════════ -->
+<div id="authScreen" class="screen active">
+  <div class="auth-bg">
+    <div id="particles" class="particles"></div>
+    <div class="auth-glow"></div>
+    <div class="auth-grid-lines"></div>
+  </div>
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="brand-crown">♛</div>
+      <div class="brand-name">BET<span>KING</span></div>
+      <div class="brand-sub">🌍 Мультиплеер • Турниры • Live • Казино</div>
+    </div>
+    <div class="auth-box">
+      <div class="auth-tabs">
+        <button class="atab active" onclick="authTab('login')">Войти</button>
+        <button class="atab" onclick="authTab('register')">Регистрация</button>
+      </div>
+      <div id="loginForm" class="aform">
+        <div class="field"><label>Логин</label><input id="lUser" type="text" placeholder="Ваш логин" autocomplete="off"></div>
+        <div class="field"><label>Пароль</label><input id="lPass" type="password" placeholder="Пароль" onkeydown="if(event.key==='Enter')login()"></div>
+        <div id="lErr" class="ferr"></div>
+        <button class="btn-gold fw" onclick="login()">⚡ ВОЙТИ</button>
+        <div class="hint">Тест: <code>admin</code> / <code>admin123</code></div>
+      </div>
+      <div id="regForm" class="aform hidden">
+        <div class="field"><label>Логин</label><input id="rUser" type="text" placeholder="3-20 символов"></div>
+        <div class="field"><label>Email <span class="opt">(необязательно)</span></label><input id="rEmail" type="email" placeholder="you@email.com"></div>
+        <div class="field"><label>Пароль</label><input id="rPass" type="password" placeholder="Минимум 6 символов"></div>
+        <div class="field"><label>Промокод <span class="opt">(необязательно)</span></label><input id="rPromo" type="text" placeholder="WELCOME150" style="text-transform:uppercase"></div>
+        <div id="rErr" class="ferr"></div><div id="rOk" class="fok"></div>
+        <button class="btn-gold fw" onclick="register()">🚀 СОЗДАТЬ АККАУНТ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ═══════════════════════════════════════════════════════════ -->
+<div id="mainApp" class="screen hidden">
+
+  <!-- HEADER -->
+  <header class="hdr">
+    <div class="hdr-l">
+      <button class="burger" onclick="toggleSidebar()"><span></span><span></span><span></span></button>
+      <div class="hdr-logo"><span class="hcrown">♛</span><span class="hname">BET<em>KING</em></span></div>
+      <div class="ws-dot" id="wsDot" title="Соединение">●</div>
+      <div class="online-pill" id="onlinePill">👥 <span id="onlineNum">0</span></div>
+    </div>
+    <nav class="hdr-nav" id="hdrNav">
+      <button class="nb active" onclick="go('matches')">🏟 Матчи</button>
+      <button class="nb" onclick="go('live')">🔴 Live</button>
+      <button class="nb" onclick="go('minigames')">🎮 Казино</button>
+      <button class="nb" onclick="go('mybets')">📋 Ставки</button>
+      <button class="nb" onclick="go('leaderboard')">🏅 Рейтинг</button>
+      <button class="nb" onclick="go('tournaments')">🏆 Турниры</button>
+      <button class="nb" onclick="go('friends')">👥 Друзья</button>
+      <button class="nb adm-nb hidden" id="adminNb" onclick="go('admin')">⚙️ Админ</button>
+    </nav>
+    <div class="hdr-r">
+      <button class="icon-btn notif-btn" onclick="toggleNotifications()" title="Уведомления">
+        🔔<span class="notif-count hidden" id="notifCount">0</span>
+      </button>
+      <button class="icon-btn" onclick="toggleChat()" title="Чат">
+        💬<span class="chat-count hidden" id="chatCount">0</span>
+      </button>
+      <div class="bal-chip" onclick="go('profile')">
+        <div class="bal-lbl">Баланс</div>
+        <div class="bal-val" id="hdrBal">$0</div>
+      </div>
+      <div class="lvl-chip" id="hdrLvl" onclick="go('profile')">Lvl 1</div>
+      <div class="av-btn" id="hdrAv" onclick="go('profile')">😊</div>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-av" id="sbAv">😊</div>
+      <div class="sb-info">
+        <div class="sb-name" id="sbName">User</div>
+        <div class="sb-role" id="sbRole">🎯 Игрок</div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <button onclick="go('matches');closeSidebar()">🏟 Матчи</button>
+      <button onclick="go('live');closeSidebar()">🔴 Live матчи</button>
+      <button onclick="go('minigames');closeSidebar()">🎮 Казино</button>
+      <button onclick="go('mybets');closeSidebar()">📋 Мои ставки</button>
+      <button onclick="go('leaderboard');closeSidebar()">🏅 Рейтинг</button>
+      <button onclick="go('tournaments');closeSidebar()">🏆 Турниры</button>
+      <button onclick="go('friends');closeSidebar()">👥 Друзья</button>
+      <button onclick="go('profile');closeSidebar()">👤 Профиль</button>
+      <button onclick="go('promo');closeSidebar()">🎁 Промокоды</button>
+      <button onclick="toggleChat();closeSidebar()">💬 Чат</button>
+      <button class="adm-nb hidden" id="sbAdminBtn" onclick="go('admin');closeSidebar()">⚙️ Администратор</button>
+      <button class="sb-logout" onclick="logout()">🚪 Выйти</button>
+    </nav>
+    <div class="sb-wins">
+      <div class="sb-wins-title">🔥 Последние выигрыши</div>
+      <div id="recentWins"></div>
+    </div>
+  </div>
+  <div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+
+  <!-- MAIN -->
+  <main class="main" id="mainContent">
+
+    <!-- LIVE TICKER -->
+    <div class="ticker" id="ticker">
+      <div class="ticker-tag">🔴 LIVE</div>
+      <div class="ticker-scroll" id="tickerScroll"><div class="ticker-inner" id="tickerInner"></div></div>
+    </div>
+
+    <!-- BIG WIN TOASTS -->
+    <div id="winToasts" class="win-toasts"></div>
+
+    <!-- ── MATCHES ────────────────────────────────────── -->
+    <div id="s-matches" class="sec active">
+      <div class="sec-hdr">
+        <h1>🏟 Матчи</h1>
+        <div class="sport-pills" id="sportPills"></div>
+      </div>
+      <div class="matches-bar">
+        <input id="mSearch" class="search-inp" type="text" placeholder="🔍 Поиск..." oninput="filterMatches()">
+        <select id="mSort" class="sel" onchange="filterMatches()">
+          <option value="time">По времени</option>
+          <option value="sport">По спорту</option>
+          <option value="odds_lo">Коэф ↑</option>
+          <option value="odds_hi">Коэф ↓</option>
+        </select>
+        <label class="fav-toggle"><input type="checkbox" id="favOnly" onchange="filterMatches()"> ⭐ Избранные</label>
+      </div>
+      <div class="matches-grid" id="matchGrid"></div>
+    </div>
+
+    <!-- ── LIVE ──────────────────────────────────────── -->
+    <div id="s-live" class="sec hidden">
+      <div class="sec-hdr"><h1>🔴 Live матчи</h1><div class="live-tag">В ПРЯМОМ ЭФИРЕ</div></div>
+      <div class="matches-grid" id="liveGrid"></div>
+    </div>
+
+    <!-- ── MINIGAMES ─────────────────────────────────── -->
+    <div id="s-minigames" class="sec hidden">
+      <div class="sec-hdr"><h1>🎮 Казино</h1></div>
+      <div class="mg-grid" id="mgGrid">
+        <div class="mg-card" onclick="openMg('coin')"><div class="mg-ico">🪙</div><div class="mg-nm">Монетка</div><div class="mg-ds">Орёл или решка — x2</div><div class="mg-rtp">RTP 94%</div></div>
+        <div class="mg-card" onclick="openMg('dice')"><div class="mg-ico">🎲</div><div class="mg-nm">Кости</div><div class="mg-ds">Угадай число — x5</div><div class="mg-rtp">RTP 83%</div></div>
+        <div class="mg-card" onclick="openMg('slots')"><div class="mg-ico">🎰</div><div class="mg-nm">Слоты</div><div class="mg-ds">Джекпот x25!</div><div class="mg-rtp">RTP 95%</div></div>
+        <div class="mg-card" onclick="openMg('roulette')"><div class="mg-ico">🎡</div><div class="mg-nm">Рулетка</div><div class="mg-ds">До x35</div><div class="mg-rtp">RTP 97%</div></div>
+        <div class="mg-card" onclick="openMg('crash')"><div class="mg-ico">🚀</div><div class="mg-nm">Crash</div><div class="mg-ds">Успей вывести!</div><div class="mg-rtp">RTP 96%</div></div>
+        <div class="mg-card" onclick="openMg('hilo')"><div class="mg-ico">🃏</div><div class="mg-nm">Hi-Lo</div><div class="mg-ds">Выше / Ниже?</div><div class="mg-rtp">RTP 98%</div></div>
+        <div class="mg-card" onclick="openMg('plinko')"><div class="mg-ico">⚡</div><div class="mg-nm">Plinko</div><div class="mg-ds">Шарик — до x10</div><div class="mg-rtp">RTP 97%</div></div>
+        <div class="mg-card" onclick="openMg('wheel')"><div class="mg-ico">🎪</div><div class="mg-nm">Колесо</div><div class="mg-ds">Крути — до x10</div><div class="mg-rtp">RTP 93%</div></div>
+        <div class="mg-card" onclick="openMg('blackjack')"><div class="mg-ico">🂡</div><div class="mg-nm">Блэкджек</div><div class="mg-ds">21 — классика</div><div class="mg-rtp">RTP 99%</div></div>
+        <div class="mg-card" onclick="openMg('mines')"><div class="mg-ico">💣</div><div class="mg-nm">Мины</div><div class="mg-ds">Найди алмазы!</div><div class="mg-rtp">RTP 97%</div></div>
+      </div>
+    </div>
+
+    <!-- ── MY BETS ────────────────────────────────────── -->
+    <div id="s-mybets" class="sec hidden">
+      <div class="sec-hdr"><h1>📋 Мои ставки</h1></div>
+      <div class="bets-summary" id="betsSummary"></div>
+      <div class="tabs" id="betsTabs">
+        <button class="tab active" onclick="betsTab('all',this)">Все</button>
+        <button class="tab" onclick="betsTab('pending',this)">⏳ Ожидают</button>
+        <button class="tab" onclick="betsTab('won',this)">✅ Выигрыши</button>
+        <button class="tab" onclick="betsTab('lost',this)">❌ Проигрыши</button>
+      </div>
+      <div id="betsList"></div>
+    </div>
+
+    <!-- ── LEADERBOARD ──────────────────────────────── -->
+    <div id="s-leaderboard" class="sec hidden">
+      <div class="sec-hdr"><h1>🏅 Таблица лидеров</h1></div>
+      <div class="tabs">
+        <button class="tab active" onclick="loadLb('balance',this)">💰 Баланс</button>
+        <button class="tab" onclick="loadLb('wins',this)">🏆 Победы</button>
+        <button class="tab" onclick="loadLb('wagered',this)">📊 Оборот</button>
+        <button class="tab" onclick="loadLb('winrate',this)">% WR</button>
+        <button class="tab" onclick="loadLb('level',this)">⭐ Уровень</button>
+        <button class="tab" onclick="loadLb('streak',this)">🔥 Серия</button>
+      </div>
+      <div id="lbList"></div>
+    </div>
+
+    <!-- ── TOURNAMENTS ──────────────────────────────── -->
+    <div id="s-tournaments" class="sec hidden">
+      <div class="sec-hdr"><h1>🏆 Турниры</h1></div>
+      <div id="tourList"></div>
+    </div>
+
+    <!-- ── FRIENDS ──────────────────────────────────── -->
+    <div id="s-friends" class="sec hidden">
+      <div class="sec-hdr"><h1>👥 Друзья</h1></div>
+      <div class="friends-layout">
+        <div class="friends-add">
+          <h3>Добавить друга</h3>
+          <div class="field"><input id="friendSearch" type="text" placeholder="Логин игрока..."></div>
+          <button class="btn-gold" onclick="addFriend()">➕ Добавить</button>
+          <div id="friendAddResult"></div>
+        </div>
+        <div class="friends-list-wrap">
+          <h3>Мои друзья</h3>
+          <div id="friendsList"></div>
+        </div>
+        <div class="duels-wrap">
+          <h3>⚔️ Активные дуэли</h3>
+          <div id="duelsList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROFILE ──────────────────────────────────── -->
+    <div id="s-profile" class="sec hidden">
+      <div class="sec-hdr"><h1>👤 Профиль</h1></div>
+      <div class="profile-grid">
+        <div class="p-card p-main-card">
+          <div class="p-av-wrap">
+            <div class="p-av" id="pAv">😊</div>
+            <button class="btn-sm" onclick="openAvPicker()">Сменить аватар</button>
+          </div>
+          <div class="p-username" id="pUsername">User</div>
+          <div class="p-email" id="pEmail"></div>
+          <div class="p-badge" id="pBadge">🎯 Игрок</div>
+          <div class="p-lvl" id="pLvl">Уровень 1</div>
+          <div class="xp-wrap"><div class="xp-fill" id="xpFill"></div></div>
+          <div class="xp-txt" id="xpTxt">0 / 1000 XP</div>
+          <div class="p-bio-wrap">
+            <textarea id="pBio" placeholder="Расскажите о себе..." rows="2" maxlength="300"></textarea>
+            <button class="btn-sm fw mt4" onclick="saveBio()">💾 Сохранить</button>
+          </div>
+          <div class="p-color-wrap">
+            <label style="color:var(--t2);font-size:.8rem">Цвет в чате:</label>
+            <div class="color-pills" id="colorPills"></div>
+          </div>
+        </div>
+        <div class="p-card">
+          <h3>📊 Статистика</h3>
+          <div class="stats-g" id="statsGrid"></div>
+        </div>
+        <div class="p-card">
+          <h3>💰 Баланс</h3>
+          <div class="big-bal" id="pBal">$0</div>
+          <div class="cur-name" id="pCurName">USD</div>
+          <div class="field mt8">
+            <label>Валюта отображения</label>
+            <select id="curSel" onchange="changeCur(this.value)">
+              <option value="USD">🇺🇸 USD</option><option value="EUR">🇪🇺 EUR</option>
+              <option value="RUB">🇷🇺 RUB</option><option value="KZT">🇰🇿 KZT</option>
+              <option value="UAH">🇺🇦 UAH</option><option value="BTC">₿ BTC</option>
+              <option value="ETH">⟠ ETH</option><option value="USDT">💲 USDT</option>
+              <option value="GBP">🇬🇧 GBP</option><option value="JPY">🇯🇵 JPY</option>
+            </select>
+          </div>
+          <div class="field mt8"><input id="depAmt" type="number" placeholder="Сумма пополнения (USD)"></div>
+          <button class="btn-gold fw" onclick="doDeposit()">💳 ПОПОЛНИТЬ</button>
+        </div>
+        <div class="p-card">
+          <h3>🏅 Достижения</h3>
+          <div id="achList"></div>
+        </div>
+        <div class="p-card">
+          <h3>🎁 Промокод</h3>
+          <div class="field"><input id="promoInp" type="text" placeholder="Введите промокод" style="text-transform:uppercase"></div>
+          <button class="btn-gold fw" onclick="usePromo()">ПРИМЕНИТЬ</button>
+          <div id="promoRes"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── PROMO ─────────────────────────────────────── -->
+    <div id="s-promo" class="sec hidden">
+      <div class="sec-hdr"><h1>🎁 Промокоды</h1></div>
+      <div class="promo-layout">
+        <div class="p-card">
+          <h3>Активировать</h3>
+          <div class="field"><input id="promoInp2" type="text" placeholder="Введите код" style="text-transform:uppercase"></div>
+          <button class="btn-gold fw" onclick="usePromo2()">ПРИМЕНИТЬ</button>
+          <div id="promoRes2"></div>
+        </div>
+        <div class="p-card">
+          <h3>Активные промокоды</h3>
+          <div id="promoPublicList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ADMIN ─────────────────────────────────────── -->
+    <div id="s-admin" class="sec hidden">
+      <div class="sec-hdr"><h1>⚙️ Панель Администратора</h1><div class="adm-badge">DEV</div></div>
+      <div class="adm-stats-row" id="admStats"></div>
+      <div class="adm-grid">
+        <div class="p-card">
+          <h3>👥 Пользователи</h3>
+          <div id="admUsers"></div>
+        </div>
+        <div class="p-card">
+          <h3>🎁 Промокоды</h3>
+          <div class="field"><label>Код</label><input id="nc" placeholder="KOD2025" style="text-transform:uppercase"></div>
+          <div class="field"><label>Бонус $</label><input id="nb" type="number" placeholder="500"></div>
+          <div class="field"><label>Макс. использований</label><input id="nu" type="number" placeholder="100"></div>
+          <button class="btn-gold fw" onclick="admCreatePromo()">СОЗДАТЬ</button>
+          <div id="admPromos" class="mt8"></div>
+        </div>
+        <div class="p-card">
+          <h3>💰 Выдать баланс</h3>
+          <div class="field"><input id="gbu" placeholder="username"></div>
+          <div class="field"><input id="gba" type="number" placeholder="Сумма"></div>
+          <button class="btn-gold fw" onclick="admGiveBal()">ВЫДАТЬ</button>
+          <div id="gbResult"></div>
+        </div>
+        <div class="p-card">
+          <h3>📢 Оповещение</h3>
+          <div class="field"><input id="broadMsg" placeholder="Сообщение всем игрокам..."></div>
+          <button class="btn-gold fw" onclick="admBroadcast()">📢 ОТПРАВИТЬ ВСЕМ</button>
+          <button class="btn-danger fw mt4" onclick="admClearChat()">🗑 Очистить чат</button>
+        </div>
+        <div class="p-card">
+          <h3>🏆 Создать турнир</h3>
+          <div class="field"><label>Название</label><input id="tn" placeholder="Турнир BetKing"></div>
+          <div class="field"><label>Тип</label>
+            <select id="tt"><option value="balance">Баланс</option><option value="wins">Победы</option><option value="wagered">Оборот</option><option value="winrate">Винрейт</option></select>
+          </div>
+          <div class="field"><label>Приз $</label><input id="tp" type="number" placeholder="5000"></div>
+          <div class="field"><label>Длительность (дней)</label><input id="td" type="number" placeholder="7"></div>
+          <button class="btn-gold fw" onclick="admCreateTour()">СОЗДАТЬ</button>
+        </div>
+        <div class="p-card">
+          <h3>⚙️ Настройки</h3>
+          <div class="field"><label>Мин. ставка</label><input id="cfgMin" type="number" value="1"></div>
+          <div class="field"><label>Макс. ставка</label><input id="cfgMax" type="number" value="200000"></div>
+          <div class="field"><label>Стартовый бонус</label><input id="cfgWel" type="number" value="150"></div>
+          <label class="tgl-lbl"><input type="checkbox" id="cfgChat" checked> Чат включён</label>
+          <label class="tgl-lbl"><input type="checkbox" id="cfgReg" checked> Регистрация открыта</label>
+          <label class="tgl-lbl"><input type="checkbox" id="cfgMaint"> Режим обслуживания</label>
+          <button class="btn-gold fw mt8" onclick="admSaveCfg()">💾 СОХРАНИТЬ</button>
+        </div>
+        <div class="p-card">
+          <h3>🏟 Матчи</h3>
+          <button class="btn-gold fw" onclick="admGenMatches()">🔄 Новые матчи</button>
+          <button class="btn-secondary fw mt4" onclick="admResolveAll()">✅ Завершить все ставки</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- BET SLIP -->
+  <div class="slip" id="slip">
+    <div class="slip-hdr" onclick="toggleSlip()">
+      <span>🎯 Купон <span class="slip-cnt" id="slipCnt">0</span></span>
+      <span id="slipArrow">▲</span>
+    </div>
+    <div class="slip-body" id="slipBody">
+      <div id="slipItems"></div>
+      <div class="slip-foot">
+        <div class="slip-row"><span>Итоговый коэф:</span><span id="slipOdds">1.00</span></div>
+        <input type="number" id="slipAmt" class="slip-inp" placeholder="Сумма ставки" oninput="calcSlip()">
+        <div class="quick-btns">
+          <button onclick="qa(100)">$100</button>
+          <button onclick="qa(500)">$500</button>
+          <button onclick="qa(1000)">$1K</button>
+          <button onclick="qmax()">MAX</button>
+        </div>
+        <div class="slip-row pot"><span>Потенциал:</span><span id="slipPot">$0.00</span></div>
+        <button class="btn-gold fw" onclick="placeBet()">🎯 СТАВКА</button>
+        <button class="btn-ghost fw" onclick="clearSlip()">Очистить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat" id="chatPanel">
+    <div class="chat-hdr">
+      <div>💬 Чат <span class="chat-online" id="chatOnline">0 онлайн</span></div>
+      <button onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="chat-typing" id="chatTyping"></div>
+    <div class="chat-inp">
+      <input id="chatInput" type="text" placeholder="Сообщение..." maxlength="300" onkeydown="if(event.key==='Enter')sendChat()" oninput="onTyping()">
+      <button onclick="sendChat()">➤</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS PANEL -->
+  <div class="notif-panel hidden" id="notifPanel">
+    <div class="notif-hdr"><span>🔔 Уведомления</span><button onclick="toggleNotifications()">✕</button></div>
+    <div id="notifList"></div>
+  </div>
+
+</div><!-- /mainApp -->
+
+<!-- ══ MODALS ════════════════════════════════════════════════════════ -->
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+
+<!-- Minigame modal -->
+<div class="modal" id="mgModal">
+  <div class="modal-hdr"><h2 id="mgTitle">Игра</h2><button onclick="closeModal()">✕</button></div>
+  <div class="modal-body" id="mgBody"></div>
+</div>
+
+<!-- Avatar picker -->
+<div class="modal" id="avModal">
+  <div class="modal-hdr"><h2>🎨 Аватар</h2><button onclick="closeAvModal()">✕</button></div>
+  <div class="modal-body" id="avBody"></div>
+</div>
+
+<!-- Challenge/Duel popup -->
+<div class="duel-popup hidden" id="duelPopup">
+  <h3>⚔️ Вызов от <span id="dpFrom"></span>!</h3>
+  <div id="dpDetails"></div>
+  <div class="duel-btns mt8">
+    <button class="btn-gold" onclick="acceptDuel()">✅ Принять</button>
+    <button class="btn-ghost" onclick="declineDuel()">❌ Отклонить</button>
+  </div>
+</div>
+
+<!-- Achievement popup -->
+<div class="ach-popup hidden" id="achPopup">
+  <div class="ach-icon" id="achIcon">🏆</div>
+  <div><div class="ach-sub">Достижение!</div><div class="ach-name" id="achName"></div></div>
+</div>
+
+<!-- Toast notifications -->
+<div id="toast"></div>
+
+</div><!-- /app -->
+<script src="app.js"></script>
+</body>
+</html>
